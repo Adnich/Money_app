@@ -1,85 +1,38 @@
-# MoneyApp
+# Money App
 
-MoneyApp je Flutter aplikacija koja simulira mobilnu bankarsku aplikaciju. Razvijena je kao tehnički zadatak koristeći BloC arhitekturu za upravljanje stanjem i navigaciju.
+Money App is a Flutter banking simulation developed by Adna Kargić during a software development internship. It records simulated top-ups and payments, displays a running balance and evaluates sample loan requests. The app stores demo activity locally in Hive.
 
----
+## Application flows
 
-## Opis aplikacije
+- Browse transaction history by date and open individual transaction details.
+- Enter a simulated payment or top-up and see the balance change.
+- Evaluate a sample loan request using local demo rules. The only HTTP integration fetches a random input for the rules and falls back to a local generator if unavailable.
 
-Aplikacija omogućava korisniku osnovne bankarske funkcionalnosti kroz jednostavan i moderan interfejs.
+The loan form is evaluated on the device. The demo does not use bank accounts, a payment processor or customer authentication.
 
-Glavne funkcionalnosti:
+## Demo
 
-- pregled liste transakcija  
-- plaćanje (Pay)  
-- dopuna računa (Top-up)  
-- apliciranje za kredit (Loan application)  
+The browser demo shows a fictional £25.50 top-up and the resulting balance.
 
-Aplikacija automatski ažurira balans i transakcije u zavisnosti od korisničkih akcija.
+<p>
+  <img src="docs/screenshots/transactions.png" width="210" alt="Money App transaction history and balance with a synthetic top-up">
+  <img src="docs/screenshots/top-up.png" width="210" alt="Money App top-up amount entry with a synthetic £25.50">
+</p>
 
----
+## Architecture
 
-## Funkcionalnosti
+`lib/main.dart` opens Hive storage and wires up `TransactionBloc` and `LoanBloc`. State transitions live in `lib/blocs/`, models and Hive adapters in `lib/models/`, and UI in `lib/screens/`. The transaction and loan boxes store records on the device. The HTTP request and fallback live in `lib/services/loan_decision_service.dart`.
 
-### Transactions
-- prikaz trenutnog balansa  
-- lista transakcija (PAYMENT / TOP-UP)  
-- grupisanje po datumima (TODAY, YESTERDAY, itd.)  
-- različit prikaz za tipove transakcija  
+## Run and test
 
-### Pay
-- unos iznosa  
-- unos naziva transakcije  
-- automatsko dodavanje transakcije i ažuriranje balansa  
+Install Flutter with a supported Dart 3.x SDK. The current validation used Flutter 3.41.5 and Dart 3.11.3.
 
-### Top Up
-- unos iznosa  
-- dodavanje TOP-UP transakcije  
-- povećanje balansa  
+~~~sh
+flutter pub get
+flutter test
+flutter build web
+~~~
 
-### Transaction Details
-- prikaz detalja transakcije  
-- split the bill (dijeljenje iznosa)  
-- repeating payment (ponavljanje transakcije)  
-- prikaz poruke za pomoć  
+Serve `build/web/` over local HTTP to open the web build. To run on an Android device or emulator, list targets with `flutter devices` and launch with `flutter run -d <android-device-id>`. Use demonstration names and amounts when testing.
 
-### Loan Application
-- unos plate, troškova, iznosa i roka kredita  
-- automatska odluka (approved / declined)  
-- integracija sa API-em za random broj  
-- pravila odlučivanja na osnovu finansijskih parametara  
-
----
-
-## Tehnologije
-
-- Flutter  
-- Dart  
-- BloC (flutter_bloc)  
-- REST API (randomnumberapi.com)  
-- JSON / lokalna simulacija backend-a  
-
----
-
-## Arhitektura
-
-Aplikacija koristi BloC arhitekturu:
-
-- State Management putem BloC-a  
-- Event-driven pristup  
-- Odvojena logika od UI sloja  
-
----
-
-Slike aplikacije: 
-
-
-<img width="200" height="413" alt="Screenshot 2025-08-10 203144" src="https://github.com/user-attachments/assets/2be4b971-65c6-4d77-9823-c5f75998885c" />
-
-<img width="200" height="413" alt="Screenshot 2025-08-10 225013" src="https://github.com/user-attachments/assets/1b3748a3-9caa-450a-be32-bd3a73d6fe8c" />
-
-<img width="200" height="413" alt="Screenshot 2025-08-05 201226" src="https://github.com/user-attachments/assets/1232cc8c-6bb2-46ad-b55b-ae991345bae0" />
-
-
-
-
+The test suite checks BLoC balance updates, reload of a temporary Hive history and validation on the top-up keypad. The tests make no network requests. `flutter analyze` still reports existing informational style and deprecation findings.
